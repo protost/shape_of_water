@@ -297,28 +297,33 @@ for zt in (z_s - 0.05, z_s + 0.05):
 # Figure
 # ----------------------------------------------------------------------------
 plt.rcParams.update({"font.size": 8.5, "font.family": "serif"})
-fig, axs = plt.subplots(2, 2, figsize=(7.2, 6.4))
-(axA, axB), (axD, axC) = axs   # village depths on the left (C), area and islands on the right (D)
+fig = plt.figure(figsize=(7.2, 9.3))
+gs = fig.add_gridspec(2, 2, left=0.085, right=0.905, bottom=0.05, top=0.625, hspace=0.34, wspace=0.40,
+                      height_ratios=[0.82, 1.0])
+# top row (A, B): 3D views, added after the layout of the four panels below
+# (C) and (D): maps at zeta_show; (E): village depths; (F): area and islands
+axA, axB = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
+axD, axC = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
 
 ls = LightSource(azdeg=315, altdeg=45)
-# land colours: the original gist_earth scale up to its brown (about 6.2 m), then darker brown instead of
-# the fade to white at the top, so that white is never land and can only mean shallow water
+# land colours: green at the shore, then tan and brown on the high ground. Land is never blue,
+# so that blue means water in every panel
 from matplotlib.colors import ListedColormap
-_n1 = int(256 * 0.80)
-_low = plt.cm.gist_earth(np.linspace(0.0, 0.80, _n1))
+_n1 = 200
+_low = plt.cm.gist_earth(np.linspace(0.42, 0.80, _n1))
 _brown, _dark = np.array(plt.cm.gist_earth(0.80)), np.array([0.50, 0.36, 0.22, 1.0])
 _high = _brown + (_dark - _brown) * np.linspace(0, 1, 256 - _n1)[:, None]
 land_cmap = ListedColormap(np.vstack([_low, _high]))
-rgb = ls.shade(z, cmap=land_cmap, vert_exag=25, blend_mode="soft", vmin=-1, vmax=8)
+rgb = ls.shade(z, cmap=land_cmap, vert_exag=25, blend_mode="soft", vmin=0, vmax=8)
 ext = [0, Lx, 0, Ly]
 
-# (A) terrain and local water depth at zeta_show
+# (C) terrain and local water depth at zeta_show
 axA.imshow(rgb, origin="lower", extent=ext, interpolation="nearest")
 imA = axA.imshow(np.ma.masked_invalid(h_loc_map), origin="lower", extent=ext,
                  cmap="Blues", vmin=0, vmax=5.0, alpha=0.85, interpolation="nearest")
 axA.contour(X, Y, z, levels=np.arange(1, 8, 1), colors="k", linewidths=0.25, alpha=0.5)
 axA.plot(xr, 260.0, "k+", ms=9, mew=1.6)
-axA.set_title(rf"(A) water depth on the flooded land, $\zeta={zeta_show:.1f}$ m", fontsize=8.5)
+axA.set_title(rf"(C) water depth on the flooded land, $\zeta={zeta_show:.1f}$ m", fontsize=8.5)
 axA.set_xlabel("x (m)"); axA.set_ylabel("y (m)")
 axA.text(30, 40, "sea", color="w", fontsize=8)
 cbA = fig.colorbar(imA, ax=axA, fraction=0.035, pad=0.02, shrink=0.8)
@@ -327,7 +332,7 @@ axA.annotate("village\ndry, $h=0$", xy=(xr, 260.0), xytext=(1300, 420), fontsize
              ha="left", va="center", arrowprops=dict(arrowstyle="-", lw=0.7, color="k"),
              bbox=dict(boxstyle="round,pad=0.25", fc="w", ec="0.5", lw=0.5, alpha=0.9))
 
-# (B) evacuation depth on dry land at zeta_show
+# (D) evacuation depth on dry land at zeta_show
 axB.imshow(rgb, origin="lower", extent=ext, interpolation="nearest")
 axB.imshow(np.ma.masked_invalid(h_loc_map), origin="lower", extent=ext,
            cmap="Blues", vmin=0, vmax=5.0, alpha=0.85, interpolation="nearest")
@@ -336,7 +341,7 @@ hmask = np.ma.masked_where(~(h_ev_map_dry > 0), h_ev_map_dry)
 im = axB.imshow(hmask, origin="lower", extent=ext, cmap="YlOrRd", vmin=0, vmax=2.0, alpha=0.9,
                 interpolation="nearest")
 axB.plot(xr, 260.0, "k+", ms=9, mew=1.6)
-axB.set_title(rf"(B) depth on the way out from each dry place, $\zeta={zeta_show:.1f}$ m", fontsize=8.5)
+axB.set_title(rf"(D) depth on the way out from each dry place, $\zeta={zeta_show:.1f}$ m", fontsize=8.5)
 axB.set_xlabel("x (m)")
 cb = fig.colorbar(im, ax=axB, fraction=0.035, pad=0.02, shrink=0.8)
 cb.set_label("evacuation depth $h^\\ast$ (m)")
@@ -348,7 +353,7 @@ axB.annotate(rf"saddle, {z_s:.2f} m", xy=(x_sad, y_sad), xytext=(1250, 760), fon
              ha="left", va="center", arrowprops=dict(arrowstyle="-", lw=0.7, color="k"),
              bbox=dict(boxstyle="round,pad=0.25", fc="w", ec="0.5", lw=0.5, alpha=0.9))
 
-# (D) area and island counts versus zeta
+# (F) area and island counts versus zeta
 axC.plot(zetas, A / 1e6, color="C0", lw=1.4, label=r"flooded area (km$^2$)")
 axC.set_xlabel(r"water level $\zeta$ (m)"); axC.set_ylabel(r"flooded area (km$^2$)")
 axC.set_xlim(0, 7)
@@ -366,7 +371,7 @@ for zc, lab, ha, yy in [(z_s, "saddle ", "right", 2.2), (knoll_summit, "summit "
 h1, l1 = axC.get_legend_handles_labels(); h2, l2 = axC2.get_legend_handles_labels()
 axC.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=7, frameon=True, facecolor="w", edgecolor="none", framealpha=0.95,
            handlelength=1.3, handletextpad=0.4, borderaxespad=0.2)
-axC.set_title("(D) area and islands versus water level", fontsize=8.5)
+axC.set_title("(F) area and islands versus water level", fontsize=8.5)
 
 
 def _cut_at(x, y, top):
@@ -378,7 +383,7 @@ def _cut_at(x, y, top):
     xe = x[k - 1] + (top - y[k - 1]) * (x[k] - x[k - 1]) / (y[k] - y[k - 1])
     return np.append(x[:k], xe), np.append(y[:k], top)
 
-# (C) village: local versus evacuation depth
+# (E) village: local versus evacuation depth
 axD.plot(zetas, h_loc_settle, color="C0", lw=1.6, clip_on=False, zorder=3, label="local depth")
 axD.plot(*_cut_at(zetas_ev, h_ev_settle, 3.0), color="C3", lw=1.6, clip_on=False, zorder=4, label=r"evacuation depth $h^\ast$")
 axD.plot(*_cut_at(zetas, h_bound_settle, 3.0), color="k", lw=0.8, ls="--", clip_on=False, zorder=5, label=r"bound $(\zeta-z^\ast)_+$")
@@ -391,11 +396,43 @@ axD.text(0.5 * (z_s + z_settle), 2.93, 'Village dry,\nway out flooded',
 axD.set_xlim(0, 7); axD.set_ylim(0, 3.0)
 axD.set_xlabel(r"water level $\zeta$ (m)"); axD.set_ylabel("depth (m)")
 axD.legend(loc="upper left", fontsize=7, frameon=False, handlelength=1.3, handletextpad=0.4, borderaxespad=0.2)
-axD.set_title("(C) depths at the village versus water level", fontsize=8.5)
+axD.set_title("(E) depths at the village versus water level", fontsize=8.5)
 
-fig.tight_layout()
+
+# (A), (B) 3D views of the terrain before the flood and at zeta_show
+WATER = (0.16, 0.42, 0.75)
+_lab, _ = ndimage.label(z <= zeta_show, structure=np.ones((3, 3)))
+_flood = (_lab == _lab[0, 0]).astype(float)        # sea-connected flood, as in the maps below
+_st = 2
+for _k, (_zeta, _title) in enumerate([(0.0, "(A) before the flood, sea at 0 m"),
+                                      (zeta_show, rf"(B) during the flood, $\zeta={zeta_show:.1f}$ m")]):
+    ax3 = fig.add_axes([0.475 * _k + 0.025, 0.635, 0.47, 0.36], projection="3d", computed_zorder=False)
+    ax3.plot_surface(X[::_st, ::_st], Y[::_st, ::_st], z[::_st, ::_st], facecolors=rgb[::_st, ::_st], rstride=1, cstride=1,
+                     linewidth=0, antialiased=False, shade=False, zorder=1, rasterized=True)
+    _xs, _ys = np.meshgrid(np.array([0.0, Lx]), np.array([-260.0, 0.0]))
+    ax3.plot_surface(_xs, _ys, np.full_like(_xs, _zeta), color=WATER, alpha=0.82, linewidth=0, edgecolor="none",
+                     shade=False, zorder=2)
+    if _zeta > 0:
+        ax3.contourf(X, Y, _flood, levels=[0.5, 1.5], zdir="z", offset=_zeta, colors=[WATER], alpha=0.82, zorder=3)
+    _zt = max(z_settle, _zeta) + 0.25
+    ax3.plot([xr], [260.0], [_zt], marker="+", color="k", ms=9, mew=1.6, zorder=10)
+    ax3.text(xr + 60, 230.0, _zt + 0.5, "village", fontsize=7.5, zorder=11)
+    ax3.plot([x_sad], [y_sad], [max(z_s, _zeta) + 0.3], marker="v", mfc="w", mec="k", ms=6, mew=0.8, zorder=10)
+    ax3.text(x_sad - 80, y_sad + 60, max(z_s, _zeta) + 1.4, rf"saddle, {z_s:.2f} m", ha="right", fontsize=7.5, zorder=11)
+    ax3.text(1000.0, 1560.0, 9.6, "high ground", ha="center", fontsize=7.5, zorder=11)
+    ax3.text(1650.0, -150.0, _zeta + 0.3, "sea", color="w", fontsize=8, zorder=11)
+    ax3.set_xlim(0, Lx); ax3.set_ylim(-260, Ly); ax3.set_zlim(0, 10)
+    ax3.set_box_aspect((2.0, 1.76, 0.5), zoom=0.86)
+    ax3.view_init(elev=36, azim=-128)
+    ax3.set_xlabel("x (m)", labelpad=-4); ax3.set_ylabel("y (m)", labelpad=-4); ax3.zaxis.set_rotate_label(False); ax3.set_zlabel("z (m)", labelpad=-9, rotation=90)
+    ax3.set_xticks([0, 500, 1000, 1500, 2000]); ax3.set_yticks([0, 500, 1000, 1500]); ax3.set_zticks([0, 5, 10])
+    ax3.tick_params(pad=-3, labelsize=7)
+    for _a in (ax3.xaxis, ax3.yaxis, ax3.zaxis):
+        _a.pane.set_alpha(0.0)
+    ax3.grid(False)
+    fig.text(0.26 + 0.475 * _k, 0.982, _title, ha="center", va="center", fontsize=8.5)
 out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 os.makedirs(out_dir, exist_ok=True)
 fig.savefig(os.path.join(out_dir, "synthetic_flood_topology.png"), dpi=300)
-fig.savefig(os.path.join(out_dir, "synthetic_flood_topology.pdf"))
+fig.savefig(os.path.join(out_dir, "synthetic_flood_topology.pdf"), dpi=300)
 print("figure written")
