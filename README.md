@@ -1,31 +1,35 @@
-# The shape of water, the shape of risk: code for Figure 1
+# The shape of water, the shape of risk
 
-This repository contains the code that generates the synthetic example and Figure 1 of
+Code for the figures of the paper "The shape of water, the shape of risk:
+Mathematical foresight in a changing coastline" by N. E. Protonotarios,
+E. Voukouvalas, G. M. Karagiannis and C. E. Synolakis.
 
-> N. E. Protonotarios, E. Voukouvalas, G. M. Karagiannis and C. E. Synolakis,
-> *The shape of water, the shape of risk: Mathematical foresight in a changing coastline*,
-> submitted to *PNAS Nexus*.
+## Contents
 
-## What it does
+- `synthetic_flood_topology.py` builds the synthetic coastal terrain, floods
+  it under the connected-inundation rule, and computes the flooded area, the
+  number of dry islands, their prominences, the bottleneck elevations and the
+  evacuation depth. It prints the numbers quoted in the paper and draws
+  Figure 1.
+- `notation_figure.py` draws the definition sketch of the variables
+  (Figure 2, Supplementary Material).
 
-The script builds a synthetic coastal plain with a village on a small hill joined to the inland high ground by a low ridge. For a rising water level it computes
+## Requirements
 
-- the flooded region, as the ground connected to the sea by a path at or below the water level;
-- the dry islands enclosed by the flood and their prominences, from the merge tree of the terrain;
-- the bottleneck elevation of every place and its evacuation depth, the deepest water on its best route to high ground, by a minimax variant of Dijkstra's algorithm;
+Python 3 with `numpy`, `scipy` and `matplotlib`.
 
-and draws the four panels of Figure 1. The terrain roughness is drawn with a fixed random seed, so the figure is exactly reproducible.
+## Usage
 
-## How to run
+    python synthetic_flood_topology.py
+    python notation_figure.py
 
-```
-pip install -r requirements.txt
-python synthetic_flood_topology.py
-```
+Each script writes its figure, as PDF and PNG, to an `output` folder next to
+the script. The first takes about half a minute. The terrain uses a fixed
+random seed, so the results are exactly reproducible.
 
-The figure is written to `output/synthetic_flood_topology.pdf` and `.png`, next to the script. The script also prints the quantities reported in the paper, among them the saddle elevation (3.79 m), the village elevation (6.03 m) and the village's evacuation depth at a water level of 5 m (1.21 m).
+## Archive
 
-Tested with Python 3.12, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
+All versions are archived on Zenodo: https://doi.org/10.5281/zenodo.23989915
 
 ## License
 
